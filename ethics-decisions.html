@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Systems · How Ethical Decisions Get Made</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1A21;
+    --surface:#11262E;
+    --surface-2:#163842;
+    --line:rgba(231,231,222,.12);
+    --line-strong:rgba(231,231,222,.22);
+    --cool:#5DD3C6;        /* deliberate */
+    --cool-deep:#2A8C84;
+    --warm:#F2705A;        /* intuitive */
+    --warm-deep:#C9462F;
+    --amber:#E8B45A;       /* values / scores */
+    --text:#ECE8DF;
+    --muted:#9FB4B7;
+    --display:"Bricolage Grotesque",sans-serif;
+    --body:"Spectral",Georgia,serif;
+    --mono:"IBM Plex Mono",monospace;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--ink);color:var(--text);
+    font-family:var(--body);font-size:18px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(900px 600px at 85% -5%, rgba(93,211,198,.07), transparent 60%),
+                     radial-gradient(800px 600px at 5% 12%, rgba(242,112,90,.06), transparent 55%);
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  a{color:var(--cool)}
+  h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.04;letter-spacing:-.02em;margin:0}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .mono{font-family:var(--mono)}
+
+  /* ---------- NAV ---------- */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);
+      background:rgba(11,26,33,.78);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:18px}
+  .brand{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+  .brand b{color:var(--cool)}
+  .navlinks{display:flex;gap:22px;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+  .navlinks a{color:var(--muted);text-decoration:none;transition:color .2s}
+  .navlinks a:hover{color:var(--text)}
+  @media(max-width:720px){.navlinks{display:none}}
+
+  /* ---------- HERO ---------- */
+  header{padding:78px 0 30px}
+  .kicker{display:inline-flex;gap:10px;align-items:center;margin-bottom:22px}
+  .kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--warm);box-shadow:0 0 0 4px rgba(242,112,90,.18)}
+  h1.hero{font-size:clamp(2.7rem,7.4vw,5.4rem)}
+  h1.hero .gut{color:var(--warm)}
+  h1.hero .head{color:var(--cool)}
+  .lede{font-size:clamp(1.05rem,2.3vw,1.4rem);color:var(--text);max-width:30ch;margin:26px 0 0;font-weight:300}
+  .lede .src{display:block;margin-top:14px;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--muted)}
+
+  /* dual demo */
+  .demo{margin:46px 0 8px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+  .demo-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .demo-q{font-family:var(--mono);font-size:.78rem;letter-spacing:.04em;color:var(--muted)}
+  .demo-q b{color:var(--text)}
+  .toggle{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;background:rgba(0,0,0,.2)}
+  .toggle button{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+    border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer;transition:all .25s}
+  .toggle button[aria-pressed="true"]{color:var(--ink);font-weight:600}
+  .toggle button.gut[aria-pressed="true"]{background:var(--warm)}
+  .toggle button.head[aria-pressed="true"]{background:var(--cool)}
+  .demo-body{padding:26px 22px;min-height:120px}
+  .demo-tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+  .demo-tag .bar{height:2px;width:34px}
+  .demo-text{font-size:1.22rem;line-height:1.5;max-width:60ch;transition:opacity .3s}
+  .demo-foot{padding:0 22px 20px;font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.03em}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:64px 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:34px;flex-wrap:wrap}
+  .sec-num{font-family:var(--mono);font-size:.8rem;color:var(--cool);letter-spacing:.1em}
+  h2.sec{font-size:clamp(1.7rem,4vw,2.6rem)}
+  .sec-sub{color:var(--muted);max-width:62ch;margin-top:14px;font-weight:300;font-size:1.02rem}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* descriptive vs normative */
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:680px){.twocol{grid-template-columns:1fr}}
+  .defcard{border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--surface)}
+  .defcard h3{font-size:1.15rem;margin-bottom:8px}
+  .defcard.norm{border-left:3px solid var(--muted)}
+  .defcard.desc{border-left:3px solid var(--cool)}
+  .defcard p{margin:0;color:var(--muted);font-size:1rem}
+  .defcard .pill{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cool)}
+
+  /* perspectives / pipeline */
+  .persp{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:40px}
+  @media(max-width:760px){.persp{grid-template-columns:1fr}}
+  .pcard{border:1px solid var(--line);border-radius:16px;padding:26px;position:relative;overflow:hidden}
+  .pcard.head{background:linear-gradient(180deg,rgba(93,211,198,.10),transparent 70%)}
+  .pcard.gut{background:linear-gradient(180deg,rgba(242,112,90,.10),transparent 70%)}
+  .pcard .ptag{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+  .pcard.head .ptag{color:var(--cool)}
+  .pcard.gut .ptag{color:var(--warm)}
+  .pcard h3{font-size:1.5rem;margin:10px 0 12px}
+  .pcard p{color:var(--muted);font-size:1rem;margin:0 0 14px}
+  .pcard .who{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+
+  .pipe{border:1px solid var(--line);border-radius:16px;padding:30px 24px;background:var(--surface)}
+  .pipe-cap{text-align:center;font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:22px}
+  .pipe-cap.top{color:var(--cool)}
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+  @media(max-width:680px){.stages{grid-template-columns:1fr 1fr}}
+  .stage{position:relative;border:1px solid var(--line-strong);border-radius:12px;padding:18px 14px;background:rgba(0,0,0,.18);text-align:left}
+  .stage .n{font-family:var(--mono);font-size:.7rem;color:var(--amber);letter-spacing:.1em}
+  .stage h4{font-family:var(--display);font-weight:600;font-size:1.05rem;margin:6px 0 6px}
+  .stage p{margin:0;font-size:.88rem;color:var(--muted)}
+  .stage .arrow{position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--cool);font-size:1.1rem;z-index:2}
+  @media(max-width:680px){.stage .arrow{display:none}}
+  .pipe-note{margin-top:22px;font-size:.95rem;color:var(--muted);text-align:center;max-width:64ch;margin-left:auto;margin-right:auto}
+  .pipe-note b{color:var(--text);font-weight:600}
+  .pipe-cap.bot{color:var(--warm);margin:22px 0 0}
+
+  /* factor grids */
+  .split-label{display:flex;gap:12px;align-items:center;margin:8px 0 22px}
+  .split-label .tline{flex:1;height:1px;background:var(--line)}
+  .split-label span{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media(max-width:680px){.fgrid{grid-template-columns:1fr}}
+  .fcard{border:1px solid var(--line);border-radius:13px;padding:18px 18px 16px;background:var(--surface);transition:border-color .25s,transform .25s}
+  .fcard:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+  .fcard h4{font-family:var(--display);font-weight:600;font-size:1.1rem;margin:0 0 6px}
+  .fcard p{margin:0;color:var(--muted);font-size:.92rem}
+  .meter{display:flex;align-items:center;gap:10px;margin-top:13px}
+  .bars{display:flex;gap:3px}
+  .bars i{width:16px;height:6px;border-radius:2px;background:rgba(255,255,255,.13)}
+  .bars.cool i.on{background:var(--cool)}
+  .bars.warm i.on{background:var(--warm)}
+  .meter .lab{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+  /* expandable deep dives */
+  details.deep{margin-top:16px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.14);overflow:hidden}
+  details.deep>summary{cursor:pointer;list-style:none;padding:16px 18px;font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cool);display:flex;justify-content:space-between;align-items:center}
+  details.deep>summary::-webkit-details-marker{display:none}
+  details.deep>summary .plus{transition:transform .25s;color:var(--muted)}
+  details.deep[open]>summary .plus{transform:rotate(45deg)}
+  .deep-body{padding:4px 18px 20px}
+  .ladder{display:flex;flex-direction:column;gap:8px}
+  .rung{display:grid;grid-template-columns:auto auto 1fr;gap:14px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  .rung .lv{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;color:var(--amber);white-space:nowrap;padding-top:3px}
+  .rung .st{font-family:var(--mono);font-size:.78rem;color:var(--cool);font-weight:600;white-space:nowrap;padding-top:2px}
+  .rung .ex{font-size:.9rem;color:var(--muted)}
+  .rung .ex b{color:var(--text);font-weight:600;display:block;margin-bottom:2px;font-family:var(--display)}
+  @media(max-width:560px){.rung{grid-template-columns:1fr}.rung .lv,.rung .st{padding-top:0}}
+  .dims{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.dims{grid-template-columns:1fr}}
+  .dim{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  .dim b{font-family:var(--display);font-weight:600}
+  .dim span{display:block;color:var(--muted);font-size:.86rem;margin-top:3px}
+
+  /* intensity dials */
+  .dials{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:680px){.dials{grid-template-columns:1fr}}
+  .dial{border:1px solid var(--line);border-radius:13px;padding:18px;background:var(--surface)}
+  .dial .num{font-family:var(--mono);color:var(--warm);font-size:.72rem;letter-spacing:.1em}
+  .dial h4{font-family:var(--display);font-weight:600;font-size:1.02rem;margin:7px 0 5px}
+  .dial p{margin:0;color:var(--muted);font-size:.88rem}
+
+  /* rationalization table */
+  .rtab{display:flex;flex-direction:column;gap:9px}
+  .rrow{display:grid;grid-template-columns:240px 1fr;gap:16px;padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+  @media(max-width:620px){.rrow{grid-template-columns:1fr}}
+  .rrow .name{font-family:var(--display);font-weight:600}
+  .rrow .name span{display:block;font-family:var(--mono);font-size:.78rem;color:var(--muted);font-weight:400;margin-top:4px}
+  .rrow .quote{font-style:italic;color:var(--warm);font-size:.96rem}
+
+  /* verdict */
+  .verdict{border:1px solid var(--line-strong);border-radius:18px;padding:36px 30px;background:linear-gradient(135deg,rgba(242,112,90,.10),rgba(93,211,198,.06))}
+  .verdict h2{font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:16px}
+  .verdict p{color:var(--text);max-width:64ch;margin:0 0 14px;font-weight:300}
+  .verdict .lever{font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--amber);border-left:2px solid var(--amber);padding-left:14px;margin-top:18px}
+
+  /* ---------- GAME ---------- */
+  .game{border:1px solid var(--line-strong);border-radius:20px;background:var(--surface);overflow:hidden}
+  .game-head{padding:26px 26px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.18)}
+  .game-head .eyebrow{color:var(--warm)}
+  .game-head h3{font-family:var(--display);font-size:1.6rem;margin:8px 0 6px}
+  .game-head p{margin:0;color:var(--muted);font-size:.98rem;max-width:60ch}
+  .game-body{padding:26px}
+  .gstats{display:flex;gap:24px;flex-wrap:wrap;align-items:center;margin-bottom:20px;font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .gstats b{color:var(--text)}
+  .progress{flex:1;min-width:120px;height:6px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--warm),var(--cool));transition:width .4s ease}
+
+  .scenario{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:0 12px 12px 0;padding:18px 20px;background:rgba(0,0,0,.16);margin-bottom:20px;font-size:1.08rem;line-height:1.5}
+  .qtext{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:0 0 16px}
+  .opts{display:grid;gap:10px}
+  .opt{text-align:left;border:1px solid var(--line-strong);background:rgba(0,0,0,.18);color:var(--text);
+       font-family:var(--body);font-size:1rem;padding:15px 16px;border-radius:11px;cursor:pointer;transition:all .18s;display:flex;gap:12px;align-items:flex-start}
+  .opt:hover:not(:disabled){border-color:var(--cool);background:rgba(93,211,198,.08)}
+  .opt:disabled{cursor:default}
+  .opt .key{font-family:var(--mono);font-size:.78rem;color:var(--muted);padding-top:2px;min-width:18px}
+  .opt.correct{border-color:var(--cool);background:rgba(93,211,198,.16)}
+  .opt.correct .key{color:var(--cool)}
+  .opt.wrong{border-color:var(--warm);background:rgba(242,112,90,.14)}
+  .opt.wrong .key{color:var(--warm)}
+
+  .feedback{margin-top:18px;border-radius:12px;padding:16px 18px;font-size:.98rem;line-height:1.55;border:1px solid var(--line);background:rgba(0,0,0,.2);display:none}
+  .feedback.show{display:block;animation:fade .35s ease}
+  .feedback .verdict-tag{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+  .feedback .verdict-tag.ok{color:var(--cool)}
+  .feedback .verdict-tag.no{color:var(--warm)}
+  .feedback .cat{display:inline-block;font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:10px}
+  .feedback .cat.ind{color:var(--cool);border:1px solid var(--cool-deep)}
+  .feedback .cat.sit{color:var(--warm);border:1px solid var(--warm-deep)}
+  .feedback p{margin:0;color:var(--muted)}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .gbtn{margin-top:18px;font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
+        border:0;border-radius:11px;padding:14px 24px;cursor:pointer;background:var(--cool);color:var(--ink);font-weight:600;transition:transform .15s,filter .2s}
+  .gbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .gbtn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line-strong)}
+  .gbtn.ghost:hover{color:var(--text);border-color:var(--line-strong)}
+
+  /* result screen */
+  .result{text-align:center;padding:14px 6px 6px}
+  .result .big{font-family:var(--display);font-weight:800;font-size:clamp(3rem,12vw,5rem);line-height:1;letter-spacing:-.03em}
+  .result .big small{font-size:1.4rem;color:var(--muted);font-weight:400}
+  .result .grade{font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin:10px 0 18px;font-size:.82rem}
+  .tally{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0 8px}
+  .tchip{border:1px solid var(--line);border-radius:11px;padding:14px 20px;min-width:140px}
+  .tchip .v{font-family:var(--display);font-weight:800;font-size:2rem}
+  .tchip.ind .v{color:var(--cool)}
+  .tchip.sit .v{color:var(--warm)}
+  .tchip .l{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .result p.close{color:var(--muted);max-width:54ch;margin:22px auto 0;font-weight:300}
+
+  footer{padding:48px 0 70px;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  footer .mono{font-size:.72rem;letter-spacing:.06em}
+  .skip{position:absolute;left:-999px}
+  .skip:focus{left:16px;top:10px;z-index:99;background:var(--cool);color:var(--ink);padding:8px 14px;border-radius:8px;font-family:var(--mono);font-size:.8rem}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<a href="#game" class="skip">Skip to the game</a>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><b>◑</b> Two&nbsp;Systems</div>
+    <div class="navlinks">
+      <a href="#perspectives">Perspectives</a>
+      <a href="#individual">Individual</a>
+      <a href="#situational">Situational</a>
+      <a href="#verdict">Verdict</a>
+      <a href="#game">Play</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="kicker"><span class="dot"></span><span class="eyebrow">Descriptive ethics · Crane et&nbsp;al., Ch.&nbsp;4</span></div>
+    <h1 class="hero">Most people don't<br><span class="gut">feel</span> their way<br>and <span class="head">reason</span> their way<br>to the same place.</h1>
+    <p class="lede">Why do good people make bad calls at work? This chapter doesn't ask what we <em>should</em> do — it asks what we actually do, and what pushes us there.
+      <span class="src">Crane, Matten, Glozer & Spence — <em>Business Ethics</em>, Chapter 4</span>
+    </p>
+
+    <div class="demo" id="demo">
+      <div class="demo-top">
+        <div class="demo-q">The dilemma: <b>you copy a friend's album instead of buying it.</b></div>
+        <div class="toggle" role="group" aria-label="Switch between intuitive and deliberate framing">
+          <button class="gut" id="tGut" aria-pressed="true">Intuition</button>
+          <button class="head" id="tHead" aria-pressed="false">Deliberation</button>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="demo-tag" id="demoTag"><span class="bar" style="background:var(--warm)"></span>Gut response · fast, felt</div>
+        <p class="demo-text" id="demoText">"It's just one album. Everyone does it. There's no real victim here — where's the harm?"</p>
+      </div>
+      <div class="demo-foot" id="demoFoot">Haidt's intuitionist view: the judgement arrives first; the reasons get assembled afterwards.</div>
+    </div>
+  </div>
+</header>
+
+<!-- 01 PERSPECTIVES -->
+<section id="perspectives">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <div>
+        <h2 class="sec">Two ways into a decision</h2>
+        <p class="sec-sub">Schwartz (2016) splits the field in two. Most theory assumes the <em>rationalist</em> route — a calculation run before judgement. A newer line follows Haidt: intuition and emotion lead, and reasoning catches up. This chapter mostly follows the rationalist path while keeping the gut in view.</p>
+      </div>
+    </div>
+
+    <div class="persp">
+      <div class="pcard head">
+        <div class="ptag">◐ Rationalist</div>
+        <h3>Reason, then judge</h3>
+        <p>A logical weighing of options — costs, rights, consequences — runs before you settle on what's right. Orderly, sequential, and the assumption behind most decision models.</p>
+        <div class="who">Dominant in business research · Rest (1986)</div>
+      </div>
+      <div class="pcard gut">
+        <div class="ptag">◑ Intuitionist</div>
+        <h3>Feel, then justify</h3>
+        <p>You just <em>know</em> something is off before you can say why. The moral verdict is quick and emotional; the argument is built after the fact to defend it.</p>
+        <div class="who">Haidt (2001) · sentiment & intuition</div>
+      </div>
+    </div>
+
+    <div class="pipe">
+      <div class="pipe-cap top">▲ Individual factors press from above</div>
+      <div class="stages">
+        <div class="stage">
+          <div class="n">STAGE 1</div><h4>Awareness</h4>
+          <p>Noticing a moral issue is even at stake.</p><span class="arrow">→</span>
+        </div>
+        <div class="stage">
+          <div class="n">STAGE 2</div><h4>Judgement</h4>
+          <p>Deciding what the right thing actually is.</p><span class="arrow">→</span>
+        </div>
+        <div class="stage">
+          <div class="n">STAGE 3</div><h4>Intent</h4>
+          <p>Forming the motivation to act on it.</p><span class="arrow">→</span>
+        </div>
+        <div class="stage">
+          <div class="n">STAGE 4</div><h4>Behaviour</h4>
+          <p>Following through — or not.</p>
+        </div>
+      </div>
+      <div class="pipe-cap bot">▼ Situational factors press from below</div>
+      <p class="pipe-note">Rest's four stages are <b>conceptually separate</b>. Knowing lying is wrong (Stage 2) doesn't mean you'll tell the truth under a sales target (Stage 4). Each gap is where a decision can quietly fail.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 INDIVIDUAL -->
+<section id="individual">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <div>
+        <h2 class="sec">What you bring to the room</h2>
+        <p class="sec-sub">Individual factors are the traits of the person deciding — some given at birth, some built through life. The bars show how strongly the evidence ties each one to ethical decisions. Notice how thin most of them are.</p>
+      </div>
+    </div>
+
+    <div class="split-label"><span>Individual influences · Table 4.2</span><div class="tline"></div></div>
+    <div class="fgrid" id="indGrid"></div>
+
+    <details class="deep">
+      <summary>Open Kohlberg's six stages of moral reasoning <span class="plus">+</span></summary>
+      <div class="deep-body">
+        <p class="sec-sub" style="margin:6px 0 16px">Cognitive moral development is about <em>how</em> you reason, not what you decide. Two people at different stages can reach the same answer by different routes. Higher isn't more common — most adults sit at the conventional middle.</p>
+        <div class="ladder" id="kohlberg"></div>
+      </div>
+    </details>
+
+    <details class="deep">
+      <summary>Open Hofstede's six cultural dimensions <span class="plus">+</span></summary>
+      <div class="deep-body">
+        <p class="sec-sub" style="margin:6px 0 16px">National "mental programming" that shapes what reads as acceptable. Influential but heavily contested — critics argue national culture may not predict any one person at all.</p>
+        <div class="dims" id="hofstede"></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 03 SITUATIONAL -->
+<section id="situational">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <div>
+        <h2 class="sec">What the room does to you</h2>
+        <p class="sec-sub">Situational factors split in two: the <em>issue</em> itself (how intense, how it's framed) and the <em>context</em> you sit in (rewards, bosses, rules, culture). This is where the evidence runs strongest.</p>
+      </div>
+    </div>
+
+    <div class="split-label"><span>Issue-related · Table 4.4</span><div class="tline"></div></div>
+    <div class="fgrid" id="issueGrid"></div>
+
+    <details class="deep">
+      <summary>How intense is the issue? · Jones' six factors <span class="plus">+</span></summary>
+      <div class="deep-body">
+        <p class="sec-sub" style="margin:6px 0 16px">Moral intensity isn't fixed — it rises and falls with these six dials. Rana Plaza spiked on magnitude, immediacy and concentration; the brands' logos in the news added "virtual" proximity.</p>
+        <div class="dials" id="intensity"></div>
+      </div>
+    </details>
+
+    <details class="deep">
+      <summary>Framing it away · the rationalization tactics <span class="plus">+</span></summary>
+      <div class="deep-body">
+        <p class="sec-sub" style="margin:6px 0 16px">Anand et&nbsp;al. (2004): mental moves that let people view corrupt acts as justified. Euphemism does the heavy lifting — "facilitation payment" instead of bribe, "restructuring" instead of mass layoffs.</p>
+        <div class="rtab" id="rational"></div>
+      </div>
+    </details>
+
+    <div class="split-label" style="margin-top:30px"><span>Context-related · Table 4.4</span><div class="tline"></div></div>
+    <div class="fgrid" id="ctxGrid"></div>
+
+    <details class="deep">
+      <summary>The four moral costs of bureaucracy <span class="plus">+</span></summary>
+      <div class="deep-body">
+        <p class="sec-sub" style="margin:6px 0 16px">Built on Weber, Jackall and Bauman: rule-bound organizations can quietly switch off the individual's "moral impulse" — though Du&nbsp;Gay reminds us those same rules also protect patients, passengers and civilians.</p>
+        <div class="dims" id="bureau"></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 04 VERDICT -->
+<section id="verdict">
+  <div class="wrap reveal">
+    <div class="verdict">
+      <span class="eyebrow" style="color:var(--amber)">The chapter's bottom line</span>
+      <h2 style="margin-top:10px">The situation usually wins</h2>
+      <p>Individual factors — values, integrity, cognitive moral development, nationality — matter most for the <em>judgement</em> you'd make in the abstract.</p>
+      <p>But for whether you even <em>notice</em> a problem and actually <em>act</em>, the evidence points to situational factors being at least as important, and probably more so. People carry "multiple ethical selves" and behave differently as the room changes.</p>
+      <div class="lever">→ So the most promising lever for managers isn't recruiting better people. It's shaping the context — above all, organizational culture.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 GAME -->
+<section id="game">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <div>
+        <h2 class="sec">Diagnose the decision</h2>
+        <p class="sec-sub">Ten real situations from the chapter. Read each one, then name the force most at play. You'll get the reasoning either way — and at the end, a tally of how often you reached for the person versus the situation.</p>
+      </div>
+    </div>
+
+    <div class="game">
+      <div class="game-head">
+        <div class="eyebrow">Interactive · trust the gut, then check the theory</div>
+        <h3 id="gTitle">Ready when you are</h3>
+        <p id="gIntro">Each round shows a scenario and four candidate factors. Pick the dominant one. Immediate feedback explains why — and tags it as an <span style="color:var(--cool)">individual</span> or <span style="color:var(--warm)">situational</span> influence.</p>
+      </div>
+      <div class="game-body" id="gBody">
+        <button class="gbtn" id="startBtn">Start diagnosing →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div style="font-family:var(--display);font-weight:600;color:var(--text);font-size:1rem;margin-bottom:6px">Two Systems</div>
+      An interactive reading of ethical decision-making.
+    </div>
+    <div class="mono">
+      Source: Crane, Matten, Glozer & Spence,<br><em>Business Ethics</em>, Ch.&nbsp;4 — Descriptive Ethical Theories.<br>
+      A study aid · not a substitute for the text.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---------- HERO TOGGLE ---------- */
+(function(){
+  const tag=document.getElementById('demoTag'),
+        txt=document.getElementById('demoText'),
+        foot=document.getElementById('demoFoot'),
+        bGut=document.getElementById('tGut'),
+        bHead=document.getElementById('tHead');
+  const data={
+    gut:{ tag:'<span class="bar" style="background:var(--warm)"></span>Gut response · fast, felt',
+          text:'"It\'s just one album. Everyone does it. There\'s no real victim here — where\'s the harm?"',
+          foot:"Haidt's intuitionist view: the judgement arrives first; the reasons get assembled afterwards." },
+    head:{ tag:'<span class="bar" style="background:var(--cool)"></span>Deliberate response · slow, weighed',
+          text:'"It affects others — the label, the musicians, the crew. There were alternatives. And the label clearly sees it as theft. On all three counts, it carries moral content."',
+          foot:"The rationalist test: significant effects on others · a genuine choice · seen as ethically relevant by someone." }
+  };
+  function set(mode){
+    const d=data[mode];
+    txt.style.opacity=0;
+    setTimeout(()=>{ tag.innerHTML=d.tag; txt.innerHTML=d.text; foot.innerHTML=d.foot; txt.style.opacity=1; },140);
+    bGut.setAttribute('aria-pressed', mode==='gut');
+    bHead.setAttribute('aria-pressed', mode==='head');
+  }
+  bGut.onclick=()=>set('gut'); bHead.onclick=()=>set('head');
+})();
+
+/* ---------- DATA RENDER ---------- */
+function barsHTML(n,cls){let s='<div class="bars '+cls+'">';for(let i=0;i<4;i++){s+='<i class="'+(i<n?'on':'')+'"></i>';}return s+'</div>';}
+function fcard(f,cls){
+  return `<div class="fcard"><h4>${f.t}</h4><p>${f.d}</p>
+    <div class="meter">${barsHTML(f.s,cls)}<span class="lab">${f.l}</span></div></div>`;
+}
+
+const individual=[
+  {t:'Age & gender',s:1,l:'Mixed / unclear',d:'The most-studied factor and the least conclusive — studies flatly contradict each other.'},
+  {t:'National & cultural traits',s:3,l:'Significant',d:'A real effect on what counts as acceptable — though "more ethical" by nationality is too crude a claim.'},
+  {t:'Education & employment',s:2,l:'Some signal',d:'Business students once ranked lower on moral development; exposure and training clearly shift values.'},
+  {t:'Cognitive moral development',s:2,l:'Small but real',d:'How sophisticated your reasoning is. Plays a role — but a smaller one than Kohlberg claimed.'},
+  {t:'Locus of control',s:1,l:'Limited',d:'Do you own outcomes or blame fate? Matters mostly for how people assign blame and credit.'},
+  {t:'Personal values',s:3,l:'Significant',d:'Enduring beliefs about what\'s preferable. Strong link — but we hold 70+ values and unconscious biases muddy them.'},
+  {t:'Personal integrity',s:3,l:'Likely · untested',d:'Consistency of word and action — central to whistleblowing, yet rarely built into the models.'},
+  {t:'Moral imagination',s:1,l:'Emerging',d:'The creativity to see beyond the "rules of the game" to other options. Promising, largely untested.'}
+];
+const kohlberg=[
+  {lv:'LEVEL I',st:'1 · Obedience',t:'Avoid punishment',e:'Right = whatever the company rewards or lets slide. "We won\'t get caught."'},
+  {lv:'LEVEL I',st:'2 · Exchange',t:'What\'s in it for me',e:'Fair deals and favours. "You cover my absence, I\'ll cover yours."'},
+  {lv:'LEVEL II',st:'3 · Conformity',t:'Fit in with peers',e:'"Everyone in the office uses work email for personal stuff, so it\'s fine."'},
+  {lv:'LEVEL II',st:'4 · Social accord',t:'Uphold the system',e:'A manager sets wages society would judge acceptable, beyond the immediate team.'},
+  {lv:'LEVEL III',st:'5 · Social contract',t:'Rights & contracts',e:'Disclosing GMO ingredients out of respect for consumers — though no law demands it.'},
+  {lv:'LEVEL III',st:'6 · Universal',t:'Self-chosen principles',e:'Refusing animal-tested goods because suffering is wrong, full stop.'}
+];
+const hofstede=[
+  {b:'Individualism / collectivism',d:'Decide alone, or consult the group?'},
+  {b:'Power distance',d:'How readily is hierarchy obeyed unquestioned?'},
+  {b:'Uncertainty avoidance',d:'Preference for rules and certainty.'},
+  {b:'Masculinity / femininity',d:'Money & things vs people & relationships (and the most dated, criticised dimension).'},
+  {b:'Long- / short-term',d:'Perseverance and thrift vs face and quick results.'},
+  {b:'Indulgence',d:'How freely a society allows enjoyment of natural drives.'}
+];
+const issue=[
+  {t:'Moral intensity',s:3,l:'Significant',d:'How much the issue "weighs" — strongest evidence for magnitude of consequences and social consensus.'},
+  {t:'Moral framing',s:3,l:'Strong on awareness',d:'The language used to expose or mask an issue. "Cutting and pasting" vs "I plagiarised" change everything.'}
+];
+const context=[
+  {t:'Systems of reward',s:4,l:'Strong',d:'People do what gets rewarded. Unpunished violations repeat; ~1 in 5 who report face retaliation.'},
+  {t:'Authority',s:3,l:'Significant',d:'We do what we think the boss wants. "What\'s right is what the guy above you wants from you."'},
+  {t:'Bureaucracy',s:2,l:'Documented · contested',d:'Rules and roles can suppress the moral impulse — but the empirical base is thin.'},
+  {t:'Work roles',s:1,l:'Likely · little data',d:'The "student", the "manager" — roles carry built-in expectations that can override personal values.'},
+  {t:'Organizational culture',s:4,l:'Strong overall',d:'Shared, taken-for-granted norms. Enron\'s culture of dishonesty; finance\'s culture of risk-taking.'},
+  {t:'National context',s:2,l:'Clear for some',d:'Where the decision happens (not who makes it). Expats\' ethics drift toward the local norm.'}
+];
+const intensity=[
+  {t:'Magnitude of consequences',d:'Total harm or benefit at stake. Death or injury feels intense.'},
+  {t:'Social consensus',d:'How much everyone agrees it\'s wrong.'},
+  {t:'Probability of effect',d:'How likely the harm actually is.'},
+  {t:'Temporal immediacy',d:'How soon it hits. Slow harms (smoking) feel weaker.'},
+  {t:'Proximity',d:'Nearness — socially, physically, culturally — to those affected.'},
+  {t:'Concentration of effect',d:'Heavy on a few vs spread thin over many.'}
+];
+const rational=[
+  {n:'Denial of responsibility',c:'I had no choice',q:'"What can I do? My arm is being twisted."'},
+  {n:'Denial of injury',c:'No one got hurt',q:'"No one was really harmed. It could\'ve been worse."'},
+  {n:'Denial of victim',c:'They had it coming',q:'"They deserved it. They chose to participate."'},
+  {n:'Social weighting',c:'Others are worse',q:'"You have no right to criticise us — others are worse."'},
+  {n:'Appeal to higher loyalties',c:'For a greater cause',q:'"I wouldn\'t report it — out of loyalty to my boss."'},
+  {n:'Metaphor of the ledger',c:'I\'ve earned it',q:'"It\'s fine to use the internet for personal stuff. I work overtime."'}
+];
+const bureau=[
+  {b:'Suppression of moral autonomy',d:'Just follow the rules; the "moral robot" stops reflecting.'},
+  {b:'Instrumental morality',d:'Loyalty to procedure replaces integrity. Did we follow the process? — not, is the goal good?'},
+  {b:'Distancing',d:'You never meet the farmer your price negotiation affects, so the harm stays abstract.'},
+  {b:'Denial of moral status',d:'People become "resources", consumers become data points, animals become output.'}
+];
+
+document.getElementById('indGrid').innerHTML=individual.map(f=>fcard(f,'cool')).join('');
+document.getElementById('issueGrid').innerHTML=issue.map(f=>fcard(f,'warm')).join('');
+document.getElementById('ctxGrid').innerHTML=context.map(f=>fcard(f,'warm')).join('');
+document.getElementById('kohlberg').innerHTML=kohlberg.map(k=>`<div class="rung"><div class="lv">${k.lv}</div><div class="st">${k.st}</div><div class="ex"><b>${k.t}</b>${k.e}</div></div>`).join('');
+document.getElementById('hofstede').innerHTML=hofstede.map(h=>`<div class="dim"><b>${h.b}</b><span>${h.d}</span></div>`).join('');
+document.getElementById('intensity').innerHTML=intensity.map((x,i)=>`<div class="dial"><div class="num">DIAL ${i+1}</div><h4>${x.t}</h4><p>${x.d}</p></div>`).join('');
+document.getElementById('rational').innerHTML=rational.map(r=>`<div class="rrow"><div class="name">${r.n}<span>${r.c}</span></div><div class="quote">${r.q}</div></div>`).join('');
+document.getElementById('bureau').innerHTML=bureau.map(b=>`<div class="dim"><b>${b.b}</b><span>${b.d}</span></div>`).join('');
+
+/* ---------- GAME ---------- */
+const QUESTIONS=[
+  {
+    s:'A GM engineer calculates that 500 fuel-fire deaths a year, at $200,000 each, cost the company just $2.40 per car. Repositioning the tank costs $8.59 — so the design ships unchanged. The whole decision is written up as a budget line.',
+    q:'What concept best captures how the ethics got hidden here?',
+    o:['Moral framing','Personal values','Cognitive moral development','Locus of control'],
+    a:0, cat:'sit',
+    e:'The deadly trade-off is couched purely in cost terms, masking its moral nature — classic moral framing (and amoralization). Language that hides ethics keeps people from even recognising the issue.'
+  },
+  {
+    s:'An employee quietly clocks a co-worker in as present during their absence — on the understanding that the co-worker will return the favour next time. "You scratch my back, I\'ll scratch yours."',
+    q:'Which stage of cognitive moral development is this?',
+    o:['Stage 1 · Obedience & punishment','Stage 2 · Instrumental exchange','Stage 4 · Social accord','Stage 6 · Universal principles'],
+    a:1, cat:'ind',
+    e:'This is Stage 2: right is defined by fair exchange and self-interested deals. The reasoning never gets past "what\'s in it for me".'
+  },
+  {
+    s:'A purchasing manager decides it would be wrong to keep buying ingredients tested on animals, because he believes animals have a right to be free from suffering and everyone should respect that — even though no law or customer is pressuring him.',
+    q:'Which stage of cognitive moral development is this?',
+    o:['Stage 3 · Conformity','Stage 5 · Social contract','Stage 6 · Universal ethical principles','Stage 2 · Exchange'],
+    a:2, cat:'ind',
+    e:'Stage 6 — acting on a self-chosen universal principle (suffering is wrong), independent of rewards, rules or peer pressure. The rare top of Kohlberg\'s ladder.'
+  },
+  {
+    s:'Sam gets a worse exam grade than expected. The first reaction: the professor set an unfair test and the textbook didn\'t prepare them properly. Their own revision barely comes up.',
+    q:'Which individual factor is on display?',
+    o:['External locus of control','Internal locus of control','Moral imagination','Personal integrity'],
+    a:0, cat:'ind',
+    e:'External locus of control — events are pinned on others, luck or fate rather than one\'s own effort. It shapes how people apportion blame and take responsibility.'
+  },
+  {
+    s:'A senior manager, asked what counts as ethical at work, replies: "What is right in the corporation is not what is right in a man\'s home. What is right is what the guy above you wants from you."',
+    q:'Which context-related factor is this?',
+    o:['Authority','Moral intensity','Personal values','Work roles'],
+    a:0, cat:'sit',
+    e:'Authority — people do what they think their superiors want. Jackall\'s research found this often outweighs any personal moral compass at work.'
+  },
+  {
+    s:'A garment factory collapses in Bangladesh, killing more than a thousand people in a single building. It drives unprecedented global outrage and a signed safety accord across 150+ companies.',
+    q:'Which dimensions of moral intensity spiked hardest?',
+    o:['Magnitude of consequences & concentration of effect','Temporal immediacy alone','Proximity alone','Probability of effect alone'],
+    a:0, cat:'sit',
+    e:'Massive harm (magnitude) all in one place (concentration) — amplified by immediacy and the "virtual" proximity of brand logos in the news. Intensity isn\'t fixed; these dials drove the response.'
+  },
+  {
+    s:'Confronted about using company internet for personal browsing, a worker shrugs: "It\'s all right for me — after all, I do work plenty of overtime."',
+    q:'Which rationalization tactic is this?',
+    o:['Metaphor of the ledger','Denial of victim','Appeal to higher loyalties','Social weighting'],
+    a:0, cat:'sit',
+    e:'Metaphor of the ledger — "I\'ve banked enough credit (overtime) to be entitled to this." The deviance is offset against accrued goodwill.'
+  },
+  {
+    s:'Called out for a questionable practice, a team pushes back: "You\'ve got no right to criticise us — plenty of other firms are far worse than we are."',
+    q:'Which rationalization tactic is this?',
+    o:['Social weighting','Denial of injury','Denial of responsibility','Metaphor of the ledger'],
+    a:0, cat:'sit',
+    e:'Social weighting — condemn the condemner and compare yourself favourably to worse actors. It shrinks how serious the act feels.'
+  },
+  {
+    s:'A supermarket buyer in London negotiates hard on coffee prices. They will never meet — or see the conditions of — the farm workers in Colombia whose livelihoods those prices decide.',
+    q:'Which effect of bureaucracy is this?',
+    o:['Distancing','Instrumental morality','Suppression of moral autonomy','Denial of moral status'],
+    a:0, cat:'sit',
+    e:'Distancing — bureaucracy separates us from the consequences of our actions, so the human harm stays abstract and easy to discount.'
+  },
+  {
+    s:'Everyone in your department helps themselves to small items from the supply room. It\'s never discussed — it\'s simply "how things are done here." You think it\'s wrong but saying so feels almost impossible.',
+    q:'What makes speaking up so hard?',
+    o:['Organizational norms & culture','Probability of effect','Temporal immediacy','Long-term orientation'],
+    a:0, cat:'sit',
+    e:'Group norms and organizational culture set the unspoken standard of what\'s "normal". Resisting them takes real personal integrity — which is exactly why whistleblowers pay such a price.'
+  }
+];
+
+const KEYS=['A','B','C','D'];
+let qi=0, score=0, tallyInd=0, tallySit=0, locked=false;
+const body=document.getElementById('gBody'),
+      title=document.getElementById('gTitle'),
+      intro=document.getElementById('gIntro');
+
+document.getElementById('startBtn').addEventListener('click',()=>{qi=0;score=0;tallyInd=0;tallySit=0;render();});
+
+function render(){
+  locked=false;
+  const Q=QUESTIONS[qi];
+  title.textContent='Round '+(qi+1);
+  intro.textContent='Read the situation, then name the dominant force.';
+  const pct=Math.round((qi/QUESTIONS.length)*100);
+  body.innerHTML=`
+    <div class="gstats">
+      <span>Round <b>${qi+1}</b> / ${QUESTIONS.length}</span>
+      <span>Score <b>${score}</b></span>
+      <span class="progress"><i style="width:${pct}%"></i></span>
+    </div>
+    <div class="scenario">${Q.s}</div>
+    <p class="qtext">${Q.q}</p>
+    <div class="opts" id="opts">
+      ${Q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="key">${KEYS[i]}</span><span>${o}</span></button>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div id="nextWrap"></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',choose));
+}
+
+function choose(e){
+  if(locked)return; locked=true;
+  const Q=QUESTIONS[qi];
+  const pick=+e.currentTarget.dataset.i;
+  const right=pick===Q.a;
+  if(right) score++;
+  if(Q.cat==='ind') tallyInd++; else tallySit++;
+
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===Q.a) b.classList.add('correct');
+    else if(i===pick) b.classList.add('wrong');
+  });
+
+  const fb=document.getElementById('fb');
+  const catTxt=Q.cat==='ind'?'Individual factor':'Situational factor';
+  fb.innerHTML=`
+    <div class="verdict-tag ${right?'ok':'no'}">${right?'✓ Correct':'✕ Not quite'}</div>
+    <span class="cat ${Q.cat==='ind'?'ind':'sit'}">${catTxt}</span>
+    <p>${Q.e}</p>`;
+  fb.classList.add('show');
+
+  const last=qi===QUESTIONS.length-1;
+  document.getElementById('nextWrap').innerHTML=
+    `<button class="gbtn" id="nextBtn">${last?'See your diagnosis →':'Next round →'}</button>`;
+  document.getElementById('nextBtn').addEventListener('click',()=>{ if(last) results(); else {qi++; render();} });
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function results(){
+  const total=QUESTIONS.length;
+  let grade='Keep reading the chapter';
+  if(score>=9)grade='Top of the ladder · Stage 6';
+  else if(score>=7)grade='Sharp diagnostic eye';
+  else if(score>=5)grade='Solid conventional grasp';
+  title.textContent='Your diagnosis';
+  intro.textContent='How often you reached for the person versus the situation.';
+  body.innerHTML=`
+    <div class="result">
+      <div class="big">${score}<small> / ${total}</small></div>
+      <div class="grade">${grade}</div>
+      <div class="tally">
+        <div class="tchip ind"><div class="v">${tallyInd}</div><div class="l">Individual calls</div></div>
+        <div class="tchip sit"><div class="v">${tallySit}</div><div class="l">Situational calls</div></div>
+      </div>
+      <p class="close">Six of these ten decisions turned on the <span style="color:var(--warm)">situation</span> — the reward, the boss, the rule, the culture, the framing. That balance is the chapter's whole point: to change behaviour, change the room, not just the people in it.</p>
+      <button class="gbtn ghost" id="againBtn" style="margin-top:24px">Play again</button>
+    </div>`;
+  document.getElementById('againBtn').addEventListener('click',()=>{qi=0;score=0;tallyInd=0;tallySit=0;render();});
+}
+
+/* ---------- SCROLL REVEAL ---------- */
+(function(){
+  const els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver'in window)){els.forEach(e=>e.classList.add('in'));return;}
+  const io=new IntersectionObserver((ent)=>{ent.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{threshold:.12});
+  els.forEach(e=>io.observe(e));
+})();
+</script>
+</body>
+</html>
